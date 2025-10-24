@@ -1,0 +1,82 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h2>Record Marks by Subject</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="form-group mb-4">
+        <label for="id_exam_name" class="block text-sm font-medium text-gray-700">Exam Name (e.g., Mid-Term, Unit Test)</label>
+        <input type="text" id="id_exam_name" name="exam_name" required 
+               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        
+        <label for="id_exam_date" class="block text-sm font-medium text-gray-700 mt-3">Date</label>
+        <input type="date" id="id_exam_date" name="exam_date" required value="{{ 'now'|date:'Y-m-d' }}" 
+               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+    </div>
+
+    <h3>Student Marks</h3>
+
+    <table class="min-w-full divide-y divide-gray-200 border border-gray-300 mt-4">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student Name (Roll No)</th>
+                {% for subject in subjects %}
+                    <th colspan="2" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider border-l border-gray-300">{{ subject }}</th>
+                {% endfor %}
+            </tr>
+            <tr>
+                <th></th>
+                {% for subject in subjects %}
+                    <th class="px-3 py-2 text-center text-xs text-gray-500 border-l border-gray-300">Marks</th>
+                    <th class="px-3 py-2 text-center text-xs text-gray-500">Total</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+            {% for student in students %}
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        {{ student.user.get_full_name }} ({{ student.roll_number }})
+                    </td>
+                    
+                    {% for subject in subjects %}
+                        {% comment %} 
+                            Attempt to get existing mark for the current student and subject for PRE-FILLING
+                            NOTE: This requires the view to pass an 'exam' object to look up marks against.
+                            For simplicity with the current view, we'll assume no pre-filling for now 
+                            or you must choose an exam at the top to filter by. 
+                            Since the view creates a new exam for every post, pre-filling is complex.
+                            We'll just set the 'Total' to 100 as default.
+                        {% endcomment %}
+
+                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500 border-l border-gray-200">
+                            <input type="number" 
+                                   name="marks_{{ student.id }}_{{ subject }}" 
+                                   class="w-full text-center border rounded p-1"
+                                   min="0" max="100" 
+                                   placeholder="Score">
+                        </td>
+                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
+                            <input type="number" 
+                                   name="total_{{ student.id }}_{{ subject }}" 
+                                   class="w-full text-center border rounded p-1 bg-gray-100"
+                                   value="100" min="1" readonly>
+                        </td>
+                    {% endfor %}
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="{{ subjects|length|add:1 }}" class="px-6 py-4 text-center text-sm text-red-500">
+                        No students found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <br>
+    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+        Save Marks for All Students
+    </button>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% block title %}Parent Portal{% endblock %}
+{% block content %}
+<h2 class="text-3xl font-bold mb-4">Parent Portal</h2>
+<form method="get" class="mb-6">
+  <input type="email" name="email" placeholder="Enter registered parent email" class="border p-2 rounded w-1/2" required>
+  <button class="bg-blue-600 text-white px-4 py-2 rounded">View Student</button>
+</form>
+{% if student %}
+  <h3 class="text-2xl font-semibold mb-2">{{ student.user.get_full_name }}</h3>
+  <p><strong>Roll No:</strong> {{ student.roll_number }}</p>
+  <p><strong>Course:</strong> {{ student.course.name }}</p>
+  <hr class="my-4">
+  <a href="{% url 'core:student_detail' student.id %}" class="text-blue-600 hover:underline">View Full Report →</a>
+{% elif request.GET.email %}
+  <p class="text-red-600">No student found for this email.</p>
+{% endif %}
+{% endblock %}

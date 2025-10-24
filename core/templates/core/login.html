@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded shadow">
+  <h2 class="text-3xl font-bold mb-6 text-center">🔐 Login</h2>
+  {% if messages %}
+    {% for message in messages %}
+    <div class="bg-red-100 text-red-700 p-2 rounded mb-3">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="text" name="username" placeholder="Username" class="border p-2 w-full mb-4 rounded" required>
+    <input type="password" name="password" placeholder="Password" class="border p-2 w-full mb-4 rounded" required>
+    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Login</button>
+  </form>
+  <div class="mt-4 text-center">
+    <p>Register as:
+      <a href="{% url 'core:register_teacher' %}" class="text-blue-600 hover:underline">Teacher</a> |
+      <a href="{% url 'core:register_student' %}" class="text-blue-600 hover:underline">Student</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

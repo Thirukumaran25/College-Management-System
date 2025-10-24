@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<h2 class="text-3xl font-bold mb-6">Welcome, {{ teacher.user.get_full_name }}</h2>
+<div class="bg-white p-6 rounded shadow mb-6">
+  <h3 class="text-2xl font-semibold mb-4">Your Courses</h3>
+  <ul class="list-disc pl-6">
+    {% for course in courses %}
+      <li>{{ course.name }} ({{ course.code }})</li>
+    {% empty %}
+      <p>No courses assigned yet.</p>
+    {% endfor %}
+  </ul>
+</div>
+<div class="flex space-x-4">
+  <a href="{% url 'core:record_attendance' %}" class="bg-green-600 text-white px-5 py-3 rounded hover:bg-green-700">📝 Record Attendance</a>
+  <a href="{% url 'core:record_marks' %}" class="bg-blue-600 text-white px-5 py-3 rounded hover:bg-blue-700">📊 Record Marks</a>
+</div>
+{% endblock %}
